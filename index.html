@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>شهد 🤍</title>
+
+<style>
+body{
+  margin:0;
+  font-family:"Cairo",sans-serif;
+  background:url("bg.jpg") no-repeat center center fixed;
+  background-size:cover;
+  text-align:center;
+}
+
+#app{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+img.question-img{
+  width:240px;
+  border-radius:25px;
+  margin-bottom:20px;
+}
+
+.box{
+  background:rgba(255,192,203,0.4);
+  border:2px solid #ff9acb;
+  border-radius:30px;
+  padding:25px;
+  width:85%;
+  font-size:32px;
+  margin-bottom:20px;
+}
+
+button{
+  background:#ffd1e8;
+  border:none;
+  padding:16px 40px;
+  font-size:28px;
+  border-radius:40px;
+  margin:12px;
+  cursor:pointer;
+}
+
+#heartScreen{
+  display:none;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+
+#heartScreen img{
+  width:220px;
+  animation:pulse 1.2s infinite;
+  cursor:pointer;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.1)}
+  100%{transform:scale(1)}
+}
+
+#poem{
+  display:none;
+  background:rgba(255,192,203,0.45);
+  border:2px solid #ff9acb;
+  border-radius:30px;
+  padding:30px;
+  width:85%;
+  font-size:30px;
+  line-height:1.9;
+  color:#5a0035;
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+  <img id="questionImg" class="question-img">
+  <div id="questionText" class="box"></div>
+  <div id="buttons"></div>
+</div>
+
+<div id="heartScreen">
+  <img src="heart.png" id="heartBtn">
+  <div class="box">اضغطي على القلب 🤍</div>
+</div>
+
+<div id="poem"></div>
+
+<audio id="voice" src="voice.mp3"></audio>
+
+<script>
+const qText=document.getElementById("questionText");
+const qImg=document.getElementById("questionImg");
+const btnBox=document.getElementById("buttons");
+const app=document.getElementById("app");
+const heartScreen=document.getElementById("heartScreen");
+const poemBox=document.getElementById("poem");
+const voice=document.getElementById("voice");
+
+const poemLines=[
+"شَهْدُ…",
+"يا فائضَ الحُسنِ الذي أربكَ المعاني",
+"وأتعبَ البلاغة",
+"أنا لا أقول أحبكِ",
+"لأن الحب كلمة قصيرة",
+"لا تسع هذا الخراب الجميل",
+"أنتِ البداية والنهاية",
+"والوطن إن ضاع الوطن 🤍"
+];
+
+function typeText(el,text,speed=70,cb){
+  el.innerHTML="";
+  let i=0;
+  let t=setInterval(()=>{
+    el.innerHTML+=text[i];
+    i++;
+    if(i>=text.length){
+      clearInterval(t);
+      if(cb)cb();
+    }
+  },speed);
+}
+
+function show(text,img,buttons){
+  qImg.src=img;
+  typeText(qText,text);
+  btnBox.innerHTML="";
+  buttons.forEach(b=>{
+    let btn=document.createElement("button");
+    btn.innerText=b.text;
+    btn.onclick=b.action;
+    btnBox.appendChild(btn);
+  });
+}
+
+/* الأسئلة */
+
+function q1(){
+  show("عندي سؤال","q1.png",[
+    {text:"تفضل",action:q2}
+  ]);
+}
+
+function q2(){
+  show("تحبين أبو الحسن لو لا؟","q2.png",[
+    {
+      text:"اي",
+      action:()=>{
+        qImg.src="q2_yes.png";
+        typeText(qText,"عبالي");
+        setTimeout(q3,1500);
+      }
+    },
+    {
+      text:"لا",
+      action:()=>{
+        qImg.src="q2_no.png";
+        typeText(qText,"هسه غصبا عليج راح تحبيني");
+        setTimeout(forceYes,1500);
+      }
+    }
+  ]);
+}
+
+function forceYes(){
+  show("تحبين أبو الحسن لو لا؟","q2.png",[
+    {text:"اي",action:q3},
+    {text:"اي",action:q3}
+  ]);
+}
+
+function q3(){
+  show("زين تعشقيني؟","q3.png",[
+    {text:"اي",action:q4},
+    {text:"اي",action:q4}
+  ]);
+}
+
+function q4(){
+  show("تتزوجيني؟","q4.png",[
+    {text:"اي",action:showHeart},
+    {text:"اي",action:showHeart}
+  ]);
+}
+
+function showHeart(){
+  app.style.display="none";
+  heartScreen.style.display="flex";
+}
+
+document.getElementById("heartBtn").onclick=()=>{
+  heartScreen.style.display="none";
+  showPoem();
+};
+
+function showPoem(){
+  poemBox.style.display="block";
+  voice.play();
+  let i=0;
+  let t=setInterval(()=>{
+    poemBox.innerHTML+=poemLines[i]+"<br>";
+    i++;
+    if(i>=poemLines.length) clearInterval(t);
+  },1200);
+}
+
+q1();
+</script>
+
+</body>
+</html>
